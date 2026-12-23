@@ -57,7 +57,6 @@ button,input,select{font:inherit;color:var(--ink)}
 <section id="tabP">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
 .stage{position:relative;background:#050912;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #sim,#e_sim{display:block;width:100%;height:min(54vh,480px);touch-action:pan-y}
 .hud{position:absolute;left:10px;top:8px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:13px;color:var(--mute)}
@@ -92,6 +91,33 @@ input[type=text],input[type=number]{width:100%;background:#0b1424;border:1px sol
 .pickr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.pickm{min-height:36px;padding:5px 12px;border-radius:99px;background:#0b1424;border:1px solid var(--line);font-size:13px;color:var(--sky);cursor:pointer}
 #matinfo b,#e_matinfo b{color:var(--ink)}
 #matinfo a,#e_matinfo a{color:var(--sky);cursor:pointer;text-decoration:underline}
+.view{position:relative;background:#050912}
+.pz{position:absolute;left:10px;top:32px;min-height:36px;padding:4px 14px;border-radius:99px;background:rgba(17,28,46,.75);border:1px solid var(--line);font-size:13px;cursor:pointer}
+.pz::after{content:"";position:absolute;inset:-4px}
+.pz.on{background:var(--acc);border-color:var(--acc);color:#140810;font-weight:600}
+.btn.sm{font-size:14px;min-height:40px;padding:6px 12px;margin-top:4px}.brow{display:flex;flex-wrap:wrap;gap:8px}
+.side{display:grid;gap:10px}.side>.mid,.side>.spec,.side>details{margin-top:0}
+details.card{padding:0;margin:0;color:var(--ink);font-size:inherit}
+details.card>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 14px;cursor:pointer;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{margin:0}
+details.card>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details.card[open]>summary::after{transform:rotate(-135deg)}
+.pbody{padding:2px 14px 14px}.pbody>.ctl:last-child{margin-bottom:0}
+.allp{justify-self:end;background:none;border:0;color:var(--sky);font-size:14px;min-height:36px;padding:4px;cursor:pointer}
+/* wide: picture and its sliders stay, panels scroll beside them */
+@media(min-width:861px) and (min-height:521px){
+ .top>div:first-child{position:sticky;top:12px}
+ .stage{display:flex;flex-direction:column;height:clamp(500px,calc(100vh - 170px),880px)}
+ .view{flex:1;min-height:0}#sim,#e_sim{position:absolute;inset:0;height:100%}
+}
+/* phone: the picture alone stays at the top, everything else scrolls under it */
+@media(max-width:860px),(max-height:520px){
+ .top,.top>div:first-child,.stage{display:contents}
+ .view{position:sticky;top:0;z-index:5;border:1px solid var(--line);border-radius:0 0 14px 14px;overflow:hidden;box-shadow:0 8px 16px var(--bg)}
+ #sim,#e_sim{height:max(38vh,190px);height:max(38svh,190px)}
+ .side{margin-top:10px}.key{padding:8px 0 0}.ctl.under{padding:8px 0 0}
+}
 </style>
 <h1>Photon meets matter</h1>
 <p class="sub">Vacuum chamber, source on top, substrate below. Slide from radio to gamma; type any material.</p>
@@ -99,8 +125,8 @@ input[type=text],input[type=number]{width:100%;background:#0b1424;border:1px sol
 <div class="top">
  <div>
   <div class="stage">
-   <canvas id="sim" aria-label="Photon simulation"></canvas>
-   <div class="hud"><span id="hudL"></span><span id="hudR"></span></div>
+   <div class="view"><canvas id="sim" aria-label="Photon simulation"></canvas>
+   <div class="hud"><span id="hudL"></span><span id="hudR"></span></div><button class="pz" id="pause">Pause</button></div>
    <div class="ctl under">
    <label for="lamFine">Fine: near-IR → visible → UV <b id="fineV"></b></label>
    <canvas id="ribbon2"></canvas>
@@ -109,16 +135,12 @@ input[type=text],input[type=number]{width:100%;background:#0b1424;border:1px sol
    <canvas id="ribbon"></canvas>
    <input type="range" id="lam" min="0" max="3000" step="1" value="1395">
    </div>
-   <div class="btns">
-    <button class="btn" id="pause">Pause</button>
-    <button class="btn" id="one">Fire 1 photon</button>
-    <button class="btn" id="zoom">Zoom to depth</button>
-    <button class="btn" id="reset">Reset tally</button>
-   </div>
    <div class="key"><span><i style="background:#e5e7eb"></i>Specular reflection</span><span><i style="background:#fde047"></i>Diffuse surface scatter</span><span><i style="background:#c084fc"></i>Diffracted order</span><span><i style="background:#2dd4bf"></i>Refraction / diffuse transmission</span><span><i style="background:#a78bfa;background:transparent;border:1.5px solid #a78bfa"></i>Bulk scattering</span><span><i style="background:#f59e0b"></i>Absorption</span></div>
   </div>
  </div>
+ <div class="side">
  <div class="card">
+  <h2>Wavelength</h2>
   <div class="ctl">
    <div class="big" id="bandName">—</div>
    <div class="chips" id="bandChips"></div>
@@ -135,17 +157,19 @@ input[type=text],input[type=number]{width:100%;background:#0b1424;border:1px sol
    <p class="err" id="gotoErr" role="status"></p>
    <div class="picks" id="picks" style="margin-top:6px"></div>
   </div>
+  </div>
+ <div class="card">
+  <h2>Substrate</h2>
   <div class="ctl">
-   <label for="mat">Substrate <span>name or formula</span></label>
+   <label for="mat">Material <span>name or formula</span></label>
    <input type="text" id="mat" value="silicon" autocomplete="off" placeholder="anything: silicon, nylon, steak, (C₁₂H₂₂N₂O₂)ₙ…">
    <div id="matinfo"></div>
    <div id="matrel"></div>
   </div>
  </div>
-</div>
 
 <style>
-.mid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-top:14px}
+.mid{display:grid;gap:10px}
 .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:2px}
 input.num{width:7.4em;min-height:36px;padding:4px 8px;text-align:right}
 select{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
@@ -158,7 +182,6 @@ select{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 10px 10px;font-size:13px;color:var(--mute)}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
 #matrel,#e_matrel{font-size:13px;color:var(--mute);margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-@media(max-width:860px){.mid{grid-template-columns:minmax(0,1fr)}}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 3.2em 3.6em;gap:8px;align-items:center;font-size:13px;margin:5px 0}
 .bar .t{position:relative;padding:3px 6px;border-radius:6px;background:#0b1424;overflow:hidden}
 .bar .t i{position:absolute;inset:0 auto 0 0;opacity:.35}
@@ -173,9 +196,11 @@ select{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:
  <div class="card">
   <h2>Geometry</h2>
   <div class="ctl"><label for="ang">Angle of incidence (from normal) <b id="angV"></b></label><input type="range" id="ang" min="0" max="1000" value="38"></div>
-  <div class="ctl"><label for="thk">Substrate thickness <b id="thkV"></b></label><input type="range" id="thk" min="0" max="900" value="600"></div>
+  <div class="ctl"><label for="thk">Substrate thickness <b id="thkV"></b></label><input type="range" id="thk" min="0" max="900" value="600"><button class="btn sm" id="zoom">Match thickness to light depth</button><p class="note">Makes the sample 3 times as thick as the depth where the light has faded to 37%, so you can watch it fade out.</p></div>
   <div class="ctl"><label for="rate">Photon rate <b id="rateV"></b></label><input type="range" id="rate" min="1" max="40" value="8"></div>
-  <h2 style="margin-top:6px">Inclusions (pores / particles)</h2>
+ </div>
+ <div class="card">
+  <h2>Inclusions (pores / particles)</h2>
   <div class="ctl"><label for="psz">Size (radius) <b id="pszV"></b></label><input type="range" id="psz" min="0" max="600" value="230"></div>
   <div class="ctl"><label for="pvf">Volume fraction <b id="pvfV"></b></label><input type="range" id="pvf" min="0" max="600" value="240"></div>
   <p class="note">Some materials also have their own built-in scatterers (cells, crystallites, fibres). Inclusions are what make Rayleigh → Mie → geometric scattering visible: the regime depends on size vs wavelength (x = 2πa/λ).</p>
@@ -196,11 +221,11 @@ select{width:100%;background:#0b1424;border:1px solid var(--line);border-radius:
  <div class="card">
   <h2>Tally <span class="note" style="font-weight:400">· first event of each primary photon · measured vs expected</span></h2>
   <div id="tally"></div>
+  <button class="btn sm" id="reset">Start the count over</button>
  </div>
 </div>
 
 <style>
-.spec{margin-top:14px}
 #chart,#e_chart{display:block;width:100%;height:300px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
 details{margin-top:14px;color:var(--mute);font-size:14px}
@@ -220,6 +245,8 @@ details p{margin:6px 0}
  <p>Surface model: random roughness uses the scalar (Davies / Debye–Waller) specular factor exp[−(4πσ·cosθ/λ)²]; the lost power goes into a diffuse lobe set by the correlation length (power-spectrum lobe for σ ≪ λ, tilted-facet geometric optics for σ ≳ λ with correlation length &gt; λ; spatial frequencies above 1/λ are evanescent and stay in the specular beam). Sinusoidal and groove profiles use scalar thin-grating diffraction efficiencies (Bessel functions; binary phase grating) with the grating equation for directions. Shadowing, multiple bounces, surface plasmons and rigorous vector diffraction (λ ≈ pitch) are not modelled; the Surface panel flags when you leave the valid range. Every photon ends in exactly one outcome, so specular + diffuse + transmitted + absorbed always sums to 100%.</p>
  <p>Unknown formulas get estimated density and optical constants (flagged in the substrate line).</p>
 </details>
+ </div>
+</div>
 </section>
 <section id="tabE" hidden>
 <h1>Electron meets matter</h1>
@@ -227,8 +254,8 @@ details p{margin:6px 0}
 <div class="top">
  <div>
   <div class="stage">
-   <canvas id="e_sim" aria-label="Electron simulation"></canvas>
-   <div class="hud"><span id="e_hudL"></span><span id="e_hudR" style="text-align:right;flex:none"></span></div>
+   <div class="view"><canvas id="e_sim" aria-label="Electron simulation"></canvas>
+   <div class="hud"><span id="e_hudL"></span><span id="e_hudR" style="text-align:right;flex:none"></span></div><button class="pz" id="e_pause">Pause</button></div>
    <div class="ctl under">
    <label for="e_en">Beam energy <span>← slower · faster →</span></label>
    <canvas id="e_ribbon"></canvas>
@@ -236,17 +263,12 @@ details p{margin:6px 0}
    <label for="e_beta" style="margin-top:8px">Speed, as a fraction of light speed <b id="e_betaV"></b></label>
    <input type="range" id="e_beta" min="0" max="1000" step="1" value="130">
    </div>
-   <div class="btns">
-    <button class="btn" id="e_pause">Pause</button>
-    <button class="btn" id="e_one">Fire 1 electron</button>
-    <button class="btn" id="e_fit">Fit view to range</button>
-    <button class="btn" id="e_auto">Auto-fit: off</button>
-    <button class="btn" id="e_reset">Clear tracks</button>
-   </div>
    <div class="key"><span><i style="background:#ffecaa"></i>Electron (wave packet; ripple = de Broglie wavelength)</span><span><i style="background:linear-gradient(90deg,#fff3b0,#f97316,#7c3aed)"></i>Track of a stopped electron (colour = energy left)</span><span><i style="background:#ff5c8a"></i>Backscattered</span><span><i style="background:#2dd4bf"></i>Transmitted</span><span><i style="background:#86efac"></i>Secondary electron</span><span><i style="background:#c084fc"></i>Characteristic X-ray</span><span><i style="background:#8fd3ff"></i>Bremsstrahlung</span></div>
   </div>
  </div>
+ <div class="side">
  <div class="card">
+  <h2>Beam energy</h2>
   <div class="ctl">
    <div class="big" id="e_band">—</div>
    <div class="chips" id="e_chips"></div>
@@ -264,19 +286,21 @@ details p{margin:6px 0}
    <p class="err" id="e_gotoErr" role="status"></p>
    <div class="picks" id="e_picks" style="margin-top:6px"></div>
   </div>
+  </div>
+ <div class="card">
+  <h2>Substrate</h2>
   <div class="ctl">
-   <label for="e_mat">Substrate <span>name or formula</span></label>
+   <label for="e_mat">Material <span>name or formula</span></label>
    <input type="text" id="e_mat" value="silicon" autocomplete="off" placeholder="anything: silicon, gold, PMMA, bone…">
    <div id="e_matinfo"></div>
    <div id="e_matrel"></div>
   </div>
  </div>
-</div>
 <div class="mid">
  <div class="card">
   <h2>Geometry</h2>
   <div class="ctl"><label for="e_ang">Angle of incidence (from normal) <b id="e_angV"></b></label><input type="range" id="e_ang" min="0" max="890" value="0"></div>
-  <div class="ctl"><div class="lab"><label for="e_zoom">Zoom: depth shown below the surface</label><input type="text" class="num" id="e_zoomN" aria-label="View depth value" autocomplete="off"></div><input type="range" id="e_zoom" min="0" max="1000" value="350"></div>
+  <div class="ctl"><div class="lab"><label for="e_zoom">Zoom: depth shown below the surface</label><input type="text" class="num" id="e_zoomN" aria-label="View depth value" autocomplete="off"></div><input type="range" id="e_zoom" min="0" max="1000" value="350"><div class="brow"><button class="btn sm" id="e_fit">Fit view to range</button><button class="btn sm" id="e_auto">Auto-fit: off</button></div></div>
   <div class="ctl"><div class="lab"><label for="e_bshape">Beam shape</label></div><select id="e_bshape"><option value="conv" selected>Convergent (focused probe)</option><option value="par">Parallel</option><option value="div">Divergent</option></select></div>
   <div class="ctl"><div class="lab"><label for="e_spot">Spot size at the surface (FWHM)</label><input type="text" class="num" id="e_spotN" aria-label="Spot size value" autocomplete="off"></div><input type="range" id="e_spot" min="0" max="600" value="130"></div>
   <div class="ctl" id="e_alphaRow"><div class="lab"><label for="e_alpha">Beam semi-angle</label><input type="text" class="num" id="e_alphaN" aria-label="Semi-angle value" autocomplete="off"></div><input type="range" id="e_alpha" min="0" max="350" value="200"></div>
@@ -300,6 +324,7 @@ details p{margin:6px 0}
  <div class="card">
   <h2>Tally <span class="note" style="font-weight:400">· Monte Carlo, per primary electron</span></h2>
   <div id="e_tally"></div>
+  <button class="btn sm" id="e_reset">Clear tracks and start over</button>
  </div>
 </div>
 <div class="card spec">
@@ -313,8 +338,23 @@ details p{margin:6px 0}
  <p>Educational Monte Carlo of the kind used for SEM interaction volumes. Elastic scattering: screened Rutherford cross-section with relativistic correction (single scattering; condensed multiple scattering when collisions are too many to follow). Energy loss: continuous slowing down with the Joy–Luo modified Bethe stopping power below 10 keV and the relativistic Bethe formula above 30 keV; bremsstrahlung loss from the Z·E/800 MeV rule. Secondary electrons: energy deposited near the surface, divided by an energy per secondary and weighted by exp(−depth/escape depth), with class-typical constants (metal, semiconductor, insulator, polymer). Inner-shell ionization: Bethe-type K and L cross-sections with fluorescence yield.</p>
  <p>Not modelled: crystal effects (diffraction, channeling, LEED patterns), Mott cross-sections (matters below ~1 keV and for heavy elements), density-effect correction and electromagnetic showers (above ~10 MeV), charging fields, recapture of secondaries by neighbouring relief, plasmon and band-structure detail below ~100 eV. Expect backscatter coefficients within roughly ±20% and ranges within ±20% from 1 keV to 1 MeV; secondary yields are indicative only. For real work use CASINO, PENELOPE or Geant4, and NIST ESTAR for stopping powers and ranges.</p>
 </details>
+ </div>
+</div>
 </section>
 
+<script>
+// every panel folds; the choice is shared by both tabs and remembered
+(()=>{const KEY="pm-folded";let F={};try{F=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const all=[],SAME={"Beam energy":"Wavelength"};
+const btns=[...document.querySelectorAll(".side")].map(s=>{const b=document.createElement("button");b.className="allp";s.prepend(b);return b});
+const sync=()=>{const open=all.some(d=>d.open);for(const b of btns)b.textContent=open?"Collapse all":"Expand all"};
+const set=(k,shut)=>{F[k]=shut?1:0;for(const d of all)if(d.dataset.k===k&&d.open===shut)d.open=!shut;try{localStorage.setItem(KEY,JSON.stringify(F))}catch{}sync()};
+for(const c of document.querySelectorAll(".side .card")){const h=c.querySelector("h2"),d=document.createElement("details"),s=document.createElement("summary"),b=document.createElement("div");
+ d.className=c.className;if(c.id)d.id=c.id;const t=c.classList.contains("spec")?"chart":h.firstChild.textContent.trim();d.dataset.k=SAME[t]||t;
+ s.append(h);b.className="pbody";b.append(...c.childNodes);d.append(s,b);d.open=!F[d.dataset.k];c.replaceWith(d);all.push(d);
+ d.addEventListener("toggle",()=>set(d.dataset.k,!d.open))}
+for(const b of btns)b.onclick=()=>{const shut=all.some(d=>d.open);for(const k of new Set(all.map(d=>d.dataset.k)))set(k,shut)};sync()})();
+</script>
 <footer><style>
 footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);text-align:center}
 footer a{color:var(--sky);display:inline-block;padding:10px 4px}
@@ -1279,7 +1319,6 @@ function ctl(){theta=angOf(+$("ang").value)*Math.PI/180;$("angV").textContent=(t
 ["ang","thk","psz","pvf"].forEach(id=>$(id).addEventListener("input",()=>{ctl();if(id==="psz"||id==="pvf")computeSpec();update()}));
 $("rate").addEventListener("input",ctl);
 $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Play":"Pause";$("pause").classList.toggle("on",paused)};
-$("one").onclick=()=>launch();
 $("zoom").onclick=()=>{const pr=P(HC/lam);if(!(pr.mu>0))return;const t=3/pr.mu;$("thk").value=Math.max(0,Math.min(900,Math.round(100*Math.log10(t/1e-9))));ctl();update()};
 $("reset").onclick=()=>{tally={};nPrim=0;tallyDirty=true};
 ctl();surfSync();setMat("silicon");drawRibbon();drawRibbon2();
@@ -1635,7 +1674,6 @@ $("e_ang").addEventListener("input",()=>{angSet();update()});
 $("e_bpos").addEventListener("input",e=>{beamPos=+e.target.value/100;update()});
 const rateSet=()=>{rate=+$("e_rate").value;$("e_rateV").textContent=rate+" /s"};$("e_rate").addEventListener("input",rateSet);
 $("e_pause").onclick=()=>{paused=!paused;$("e_pause").textContent=paused?"Play":"Pause";$("e_pause").classList.toggle("on",paused)};
-$("e_one").onclick=()=>launch();
 const setAuto=v=>{auto=v;$("e_auto").textContent="Auto-fit: "+(auto?"on":"off");$("e_auto").classList.toggle("on",auto)};
 $("e_auto").onclick=()=>{setAuto(!auto);update()};
 $("e_fit").onclick=()=>{vd=fitDepth();update()};
