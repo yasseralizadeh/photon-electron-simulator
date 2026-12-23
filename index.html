@@ -39,17 +39,20 @@ button,input,select{font:inherit;color:var(--ink)}
 #plist button{flex:none;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);cursor:pointer;font-size:15px;text-align:left}
 #plist button.on{background:var(--acc);border-color:var(--acc);color:#140810;font-weight:600}
 #pnote{font-size:15px;margin:0}#pnote:empty{display:none}#pnote span{color:var(--mute)}
+#pnote p{margin:0 0 6px}#pnote .now{color:var(--sky);font-weight:600}
+#pnote button{background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--sky);min-height:40px;padding:6px 12px;font-size:14px;cursor:pointer;margin:2px 0 4px}
+@media(max-width:1099px){#pnote:not(:empty){font-size:14px;line-height:1.45;height:14.2em;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;border-bottom:1px solid var(--line)}}
 .explore .sub{display:none}
 @media(max-width:1099px){.explore section h1{display:none}main:has(#tabE[hidden]) #plist .pe,main:has(#tabP[hidden]) #plist .pp{display:none}}
 @media(min-width:1100px){
- main.wide{max-width:1480px;display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:20px;align-items:start}
+ main.wide{max-width:1480px;display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:20px;align-items:start}
  main.wide>.tabs{grid-column:2}main.wide>section{grid-column:2}
  #phen{grid-column:1;grid-row:1/span 3;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
  #plist{flex-direction:column;gap:3px;overflow:hidden auto;order:3}#plist b{align-self:start;margin:10px 0 2px!important}
  #plist button{min-height:36px;padding:6px 12px;font-size:14px}
- #pnote{order:2;margin:4px 0 8px;font-size:14px}}
+ #pnote{order:2;margin:4px 0 8px;font-size:14px;line-height:1.45;flex:none;max-height:56vh;overflow-y:auto}}
 </style>
-<aside id="phen"><h2>Phenomena: tap one to set everything up</h2><div id="plist"></div><p id="pnote" role="status"></p></aside>
+<aside id="phen"><h2>Phenomena: tap one to set everything up</h2><div id="plist"></div><div id="pnote" role="status"></div></aside>
 <section id="tabP">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -996,7 +999,7 @@ function explain(pr,E){
   if(c.id==="photo"&&c.pw){const top=[...c.pw].sort((a,b)=>b.w-a.w)[0].e;const ek=PH.EK(top)*1000;extra=` — mostly ${top.name}, ${E>ek?"K-shell (above "+fE(ek)+" edge)":"outer shells (below "+fE(ek)+" K edge)"}`}
   parts.push(`<p><i class="dot" style="background:${CH[c.id].c}"></i><b>${chName(c,E)}</b>${extra}: ${CH[c.id].how}</p>`)}
  parts.push(`<p class="note">1/e absorption depth ${fL(absMu>0?1/absMu:Infinity)} · total interaction length ${fL(pr.mu>0?1/pr.mu:Infinity)}${mat.cls==="metal"&&E<5?" · skin depth (field) "+fL(2/Math.max(absMu,1e-30)):""}</p>`);
- $("howBody").innerHTML=parts.join("");
+ $("howBody").innerHTML=parts.join("");self.__live?.("p");
 }
 function renderTally(){tallyDirty=false;const keys=new Set([...Object.keys(tally),...Object.keys(expected).filter(k=>expected[k]>0.005)]);
  const rows=[...keys].map(k=>({k,n:tally[k]||0,e:expected[k]||0})).sort((a,b)=>(b.n-a.n)||(b.e-a.e));
@@ -1120,7 +1123,7 @@ $("one").onclick=()=>launch();
 $("zoom").onclick=()=>{const pr=P(HC/lam);if(!(pr.mu>0))return;const t=3/pr.mu;$("thk").value=Math.max(0,Math.min(900,Math.round(100*Math.log10(t/1e-9))));ctl();update()};
 $("reset").onclick=()=>{tally={};nPrim=0;tallyDirty=true};
 ctl();surfSync();setMat("silicon");drawRibbon();drawRibbon2();
-self.__pm={clear(){photons=[];fx=[]},applySurf(o){for(const k of["prof","sig","Lc","w","pitch"])SURF[k]=o[k];$("sprof").value=SURF.prof;surfSync();update()},applyMat(m,t){$("mat").value=t;showMat(m,true)},PROMPT,LK,sampleP,SURF,surfExpect,surfSync,update,P,get SM(){return SM},get lam(){return lam}};
+self.__pm={fL,fE,bandOf,get state(){const E=HC/lam,pr=P(E);return{k:"p",mat,lam,E,theta,thick,pa,pf,surf:{...SURF},n:pr.n,kk:pr.k,mu:pr.mu,ch:pr.ch,pc:pr.pc,bragg:!!pr.braggOn,exp:{...expected},reg:SM.regime,info:SM.info}},clear(){photons=[];fx=[]},applySurf(o){for(const k of["prof","sig","Lc","w","pitch"])SURF[k]=o[k];$("sprof").value=SURF.prof;surfSync();update()},applyMat(m,t){$("mat").value=t;showMat(m,true)},PROMPT,LK,sampleP,SURF,surfExpect,surfSync,update,P,get SM(){return SM},get lam(){return lam}};
 requestAnimationFrame(frame);
 }
 </script>
@@ -1423,7 +1426,7 @@ function update(){const k=kin(E0),b=bandOf(E0);
  showZoom();resetStats();renderSurf();renderRel();drawChart();
  $("e_bposRow").classList.toggle("na",ES.prof==="flat");$("e_bposV").textContent=(beamX()>=0?"+":"−")+fL(Math.abs(beamX())||0).replace("0 fm","0 nm");
  $("e_hudL").innerHTML=`<b>${fE(E0)}</b> · ${(k.b*100).toPrecision(3)}% c`;$("e_hudR").innerHTML=`range <b>${fL(V.R)}</b>`;
- clearTimeout(batchT);batchT=setTimeout(()=>{const t0=performance.now();while(st.N<250&&performance.now()-t0<70)addStats(trace());renderTally()},140)}
+ clearTimeout(batchT);batchT=setTimeout(()=>{const t0=performance.now();while(st.N<250&&performance.now()-t0<70)addStats(trace());renderTally();self.__live?.("e")},140)}
 function setE(E){$("e_gotoErr").textContent="";$("e_goto").style.borderColor="";E0=Math.max(EMIN,Math.min(EMAX,E));update()}
 function showMat(m,peer){mat=m;D=derive(m);if(!peer&&pm.applyMat)pm.applyMat(m,$("e_mat").value);const comp=Object.entries(m.comp).map(([s,n])=>s+(n!==1?(+n.toFixed(2)):"")).join("");
  const cls={metal:"metal",semi:"semiconductor",ins:"insulator",liq:"liquid",pol:"polymer / organic",gas:"gas"}[m.cls];
@@ -1491,7 +1494,7 @@ $("e_bshape").addEventListener("change",e=>{BEAM.shape=e.target.value;$("e_alpha
 showSpot();showAlpha();
 $("e_reset").onclick=()=>{tctx.clearRect(0,0,W,H);resetStats();dirty=true};
 angSet();rateSet();sync();showMat(mat,true);drawRibbon();
-self.__em={get view(){return{vd,x:ENT.x,z:ENT.z}},applySurf(o){for(const k of["prof","sig","Lc","w","pitch"])ES[k]=o[k];$("e_sprof").value=ES.prof;sync();update()},applyMat(m,t){$("e_mat").value=t;showMat(m,true)},trace,get st(){return st},get D(){return D},get V(){return V},ES,setE,sync,update,rangeOf,addStats,reset:resetStats,set theta(v){theta=v},set thick(v){thick=v}};
+self.__em={get state(){const t0=performance.now();while(st.N<400||(st.N<3000&&performance.now()-t0<260))addStats(trace());dirty=true;const N=st.N;return{k:"e",mat,E:E0,theta,thick,pos:beamX(),surf:{...ES},N,eta:st.bse/N,del:st.se/N,tr:(st.tu+st.ts)/N,stop:st.abs/N,xr:st.xr/N,rad:st.Er/N/E0,R:V.R,Z:D.Zbar,at:D.at,lse:D.lse}},get view(){return{vd,x:ENT.x,z:ENT.z}},applySurf(o){for(const k of["prof","sig","Lc","w","pitch"])ES[k]=o[k];$("e_sprof").value=ES.prof;sync();update()},applyMat(m,t){$("e_mat").value=t;showMat(m,true)},trace,get st(){return st},get D(){return D},get V(){return V},ES,setE,sync,update,rangeOf,addStats,reset:resetStats,set theta(v){theta=v},set thick(v){thick=v}};
 requestAnimationFrame(frame);
 }
 {
@@ -1539,18 +1542,124 @@ const LIST=[
 ["Transmission (TEM)","At 200 kV most electrons cross a 100 nm silicon film almost straight.","Drop to 2 keV: almost none get through.",{e_mat:"silicon",e_goto:"200 keV",e_thkN:"100 nm",e_zoomN:"170 nm"}],
 ];
 const SL=new Set(["ang","thk","rate","psz","pvf","e_ang","e_bpos","e_rate"]);
-function apply(i){const[n,what,tryit,o]=LIST[i],el="e_mat"in o,all={...(el?ED:PD),...o};
+let cur=null,busy=false;const base={p:null,e:null},prev={p:null,e:null},last={p:"",e:""};let pend=false;
+function apply(i){busy=true;try{setup(i)}finally{busy=false}cur=i;const k="e_mat"in LIST[i][3]?"e":"p";last[k]="";
+ if(k==="p"){base.p=prev.p=self.__pm.state}else{base.e=null;pend=true}}
+function setup(i){const[n,what,tryit,o]=LIST[i],el="e_mat"in o,all={...(el?ED:PD),...o};
  $(el?"tabBtnE":"tabBtnP").click();pm()?.clear();
  const keys=Object.keys(all).sort((a,b)=>/zoom/.test(a)-/zoom/.test(b));
  for(const k of keys){const x=$(k);x.value=all[k];x.dispatchEvent(new Event(SL.has(k)?"input":"change"))}
  $("goto").value="";$("e_goto").value="";
  mark(i);document.body.classList.add("explore");
- $("pnote").innerHTML=`<b>${n}.</b> ${what} <span>Try: ${tryit}</span>`}
+ $("pnote").innerHTML=`<p><b>${n}.</b> ${what} <span>Try: ${tryit}</span></p>`}
 const pm=()=>self.__pm;
 function mark(i){document.querySelectorAll("#plist button").forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
 const EI=LIST.findIndex(r=>r[0]==="Electron");
 $("plist").innerHTML=LIST.map((r,i)=>r.length===1?`<b class="${i<EI?"pp":"pe"}">${r[0]}</b>`:`<button class="${i<EI?"pp":"pe"}" data-i="${i}" aria-pressed="false">${r[0]}</button>`).join("");
 $("plist").addEventListener("click",e=>{const b=e.target.closest("button");if(b){apply(+b.dataset.i);b.scrollIntoView({block:"nearest",inline:"center"})}});
+// ---------- live explainer: what changed, what happens now, and why
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const nm=m=>{const t=m.name.replace(/ \(.*\)$/,"");return esc(/^[A-Z][a-z-]+( [a-z-]+)*$/.test(t)&&t!=="Kapton"&&!/^[A-Z][a-z]?$/.test(t)?t[0].toLowerCase()+t.slice(1):t)};
+const Cap=t=>t[0].toUpperCase()+t.slice(1),pct=v=>v<0.005?"almost none":v>0.995?"almost all":Math.round(v*100)+"%",deg=t=>{const d=t*180/Math.PI;return(d>85?d.toFixed(2):Math.round(d))+"°"};
+const beam=q=>q.k==="e"||q.E>=100?self.__pm.fE(q.E):self.__pm.fL(q.lam),fL=x=>x<0.9995e-9&&x>=1e-11?+(x*1e9).toPrecision(2)+" nm":self.__pm.fL(x);
+const PROF={flat:"perfectly flat",random:"random roughness",sinus:"sinusoidal",grooves:"grooves"};
+function diffs(a,b){const o=[],F=(x,y)=>Math.abs(x-y)>1e-3*Math.max(Math.abs(x),Math.abs(y),1e-30);
+ if(a.mat.name!==b.mat.name)o.push(["mat",`${nm(a.mat)} → ${nm(b.mat)}`]);
+ if(F(a.E,b.E))o.push(["E",`${beam(a)} → ${beam(b)}`]);
+ if(Math.abs(a.theta-b.theta)>1e-4)o.push(["ang",`angle ${deg(a.theta)} → ${deg(b.theta)}`]);
+ if(F(a.thick,b.thick))o.push(["thk",`thickness ${fL(a.thick)} → ${fL(b.thick)}`]);
+ const A=a.surf,B=b.surf;if(A.prof!==B.prof)o.push(["surf",`surface ${PROF[A.prof]} → ${PROF[B.prof]}`]);
+ else if(B.prof!=="flat"){if(F(A.sig,B.sig))o.push(["surf",`roughness ${fL(A.sig)} → ${fL(B.sig)}`]);
+  if(B.prof==="random"&&F(A.Lc,B.Lc))o.push(["surf",`correlation length ${fL(A.Lc)} → ${fL(B.Lc)}`]);
+  if(B.prof==="grooves"&&F(A.w,B.w))o.push(["surf",`feature width ${fL(A.w)} → ${fL(B.w)}`]);
+  if(B.prof!=="random"&&F(A.pitch,B.pitch))o.push(["surf",`pitch ${fL(A.pitch)} → ${fL(B.pitch)}`])}
+ if(b.k==="p"){if(A.pol!==B.pol)o.push(["pol","polarization"]);if(F(a.pa,b.pa)&&(a.pf||b.pf))o.push(["inc",`inclusion radius ${fL(a.pa)} → ${fL(b.pa)}`]);if(F(a.pf,b.pf))o.push(["inc",`inclusions ${+(a.pf*100).toPrecision(2)}% → ${+(b.pf*100).toPrecision(2)}%`])}
+ else if(Math.abs(a.pos-b.pos)>1e-12&&A.prof===B.prof)o.push(["pos","beam position"]);
+ return o}
+// photons
+const AB={joule:"heats the metal's free electrons",interband_m:"is absorbed by the metal's bound electrons",interband:"frees electrons (electron–hole pairs)",fc:"is absorbed by free carriers",phonon:"sets the atoms vibrating (heat)",vib:"sets the molecules vibrating (heat)",debye:"twists molecules (heat)",loss:"is lost as dielectric heating",pigment:"is absorbed by pigment",photo:"knocks electrons out of atoms",photoion:"knocks electrons out of atoms",pair:"turns into electron–positron pairs",compton:"Compton-scatters off electrons",coherent:"scatters off whole atoms without losing energy",rayleigh_d:"Rayleigh-scatters",rayleigh_g:"Rayleigh-scatters",rayleigh_p:"Rayleigh-scatters off the small inclusions",mie:"Mie-scatters off the inclusions",geom:"scatters off the large inclusions",reflect:"reflects like a mirror",diffuse:"scatters off the rough surface",order:"leaves as diffracted beams",transmit:"passes straight through"};
+const SC=new Set(["rayleigh_d","rayleigh_g","rayleigh_p","mie","geom","coherent","compton"]);
+const refl=q=>q.exp.reflect+q.exp.diffuse+q.exp.order,sum=(q,...k)=>k.reduce((t,i)=>t+(q.exp[i]||0),0);
+const absDepth=q=>1/Math.max(1e-30,q.ch.filter(c=>!SC.has(c.id)).reduce((t,c)=>t+c.mu,0));
+const heavy=q=>{const c=q.ch.find(c=>c.pw);return c?[...c.pw].sort((x,y)=>y.w-x.w)[0].e:null};
+const SHARE={"Specular reflection":q=>q.exp.reflect,"Diffuse reflection":q=>q.exp.diffuse,"Diffraction":q=>q.exp.order,"Bragg mirror (EUV)":q=>q.bragg?refl(q):0,"Total external reflection":q=>q.E>45?refl(q):0,"Transmission":q=>q.exp.transmit,"Absorption (electron–hole pair)":q=>sum(q,"interband"),"Molecular vibration":q=>sum(q,"vib","phonon"),"Dipole heating":q=>sum(q,"debye"),"Rayleigh scattering":q=>sum(q,"rayleigh_d","rayleigh_g","rayleigh_p"),"Mie scattering":q=>sum(q,"mie"),"Photoelectric effect":q=>sum(q,"photo","photoion"),"X-ray fluorescence":q=>q.mat.atoms.some(({e})=>e.Z>=18&&q.E>self.PH_EK(e))?sum(q,"photo"):0,"Compton scattering":q=>sum(q,"compton"),"Pair production":q=>sum(q,"pair")};
+self.PH_EK=e=>PH.EK(e)*1000;
+function whyP(q){const m=q.mat,N=Cap(nm(m)),E=q.E,fE=self.__pm.fE,R=refl(q),d=fL(absDepth(q));const top=Object.entries(q.exp).filter(([k])=>!["reflect","diffuse","order","transmit"].includes(k)).sort((x,y)=>y[1]-x[1])[0]?.[0];
+ if(q.bragg)return"The thin layers are spaced so that every reflection adds up in step at this wavelength.";
+ if(E>=45){const e=heavy(q),ek=e?self.PH_EK(e):0;
+  if(R>0.3)return`For X-rays the index is slightly below 1, so at this shallow angle the beam cannot enter and skims off the surface.`;
+  const thin=q.exp.transmit>0.8?"Most photons go through without hitting anything, because the slab is thin for such penetrating rays. For the few that interact: ":"";
+  if(top==="pair")return thin+`The photon carries more than 1.022 MeV, enough to create an electron and a positron. That needs the strong field near a nucleus, so heavy atoms do it far more often.`;
+  if(top==="compton")return thin+`The photon has far more energy than what holds the outer electrons in place, so they act as if loose. It bounces off one and hands over part of its energy.`;
+  if(top==="coherent")return thin+"All the electrons of an atom respond together, so the photon changes direction but keeps its energy.";
+  if(E<100)return`EUV photons carry enough energy to knock electrons out of almost any atom, so very few materials are clear. Here the light fades within about ${d}.`;
+  return thin+`${E>ek?`${fE(E)} is above the ${fE(ek)} needed to empty ${e.name.toLowerCase()}'s innermost shell (its K edge), so those tightly held electrons absorb it`:`${fE(E)} is below the ${fE(ek)} needed for ${e.name.toLowerCase()}'s innermost shell (its K edge), so only the outer shells can absorb it`}. It fades within about ${d}.`}
+ if(m.cls==="metal"){if(E>m.Ep&&R<0.6)return`The light now oscillates faster than ${nm(m)}'s free electrons can follow, so it stops acting like a mirror and lets light in. It fades within about ${d}.`;
+  return`${N} is a metal, full of electrons that are free to move. They swing with the light and send ${R>0.85?"nearly all":R>0.5?"much":"part"} of it back.${R<0.85&&top==="interband_m"?" At this color its bound electrons also soak up light, so it reflects less than a perfect mirror.":""} What gets in fades within about ${d} and becomes heat.`}
+ const gap=m.Eg,ph=fE(E);
+ if(m.cls==="gas")return`${N} has so few atoms in the way that light mostly passes. The little that scatters does so off single molecules.`;
+ if(top==="interband"&&E>gap&&sum(q,"interband")>0.03)return`Each photon carries ${ph}. Freeing an electron in ${nm(m)} takes ${gap} eV (its band gap), so there is enough energy to do it. The light fades within about ${d}.`;
+ if(E<0.005&&sum(q,"debye","fc","phonon")<0.03)return m.name==="Ice"?"In ice the molecules are locked in a crystal and cannot turn with the field, so there is almost no friction and almost no heat.":`Microwaves heat a material only if its molecules can turn, or its charges can move, with the field. ${N} has very little of either, so they mostly pass or bounce off.`;
+ const no=E<gap?`Each photon carries only ${ph}, less than the ${gap} eV needed to free an electron in ${nm(m)}. `:"";
+ if(top==="vib"&&sum(q,"vib")>0.05)return no+`But this wavelength shakes the bonds in its water molecules, which absorb it within about ${d}.`;
+ if(top==="phonon"&&sum(q,"phonon")>0.05)return no+`But it is close to the natural vibration of the atoms in ${nm(m)}, which absorb it within about ${d}.`;
+ if(top==="debye"&&sum(q,"debye")>0.03)return`The field flips slowly enough for the water molecules to turn with it, but they lag behind. That friction is the heat. It fades within about ${d}.`;
+ if(top==="fc"&&sum(q,"fc")>0.03)return no+`What absorbs it are the few loose charges already in ${nm(m)}, like a very weak metal.`;
+ if(top==="pigment"&&sum(q,"pigment")>0.05)return`Pigment molecules in ${nm(m)} match this color and absorb it.`;
+ if(SC.has(top)&&sum(q,top)>0.05)return no+(top==="mie"?"The inclusions are about as big as the wavelength, so they scatter it strongly, mostly forward.":top==="geom"?"The inclusions are much bigger than the wavelength and act like tiny lenses.":"The scatterers are much smaller than the wavelength, so they send it in all directions.");
+ return no+(q.exp.transmit>0.4?`So nothing stops it, and ${nm(m)} looks clear.`:`It fades within about ${d}.`)}
+function partP(what,a,b){const R=[refl(a),refl(b)];
+ if(what==="ang"){if(b.E>100){const c=Math.sqrt(2*Math.max(0,1-b.n))*180/Math.PI,g=90-b.theta*180/Math.PI;return c>0?`X-rays only skim off when the beam is within about ${c.toFixed(2)}° of the surface. It is now at ${g.toFixed(2)}°, so ${g<c?"they skim off":"they go in"}.`:""}
+  return Math.abs(R[1]-R[0])<0.01?"Up to moderate tilts, the reflection hardly changes. It climbs steeply only near grazing angles.":b.theta>a.theta?"At a steeper tilt the light meets the surface more sideways, which changes how much bounces back, and its path inside is longer.":"A more upright beam goes into the material more directly."}
+ if(what==="thk"){const n=b.thick/absDepth(b);return`The slab is now ${n<0.01?"far thinner than one absorption depth, so it barely absorbs":n>20?"many absorption depths thick, so nothing gets to the far side":`about ${+n.toPrecision(2)} absorption depths thick. Each depth takes away about two thirds of the light`}.`}
+ if(what==="surf"&&b.surf.prof!=="grooves"&&b.surf.prof!=="sinus")return b.info||"";
+ if((what==="surf"||what==="E")&&(b.surf.prof==="grooves"||b.surf.prof==="sinus")){const v=Math.sin(b.theta)+b.lam/b.surf.pitch,w=Math.sin(b.theta)-b.lam/b.surf.pitch,x=Math.abs(v)<1?v:Math.abs(w)<1?w:null;return x===null?`The wavelength (${fL(b.lam)}) is now longer than the ${fL(b.surf.pitch)} groove spacing can split, so no separate beams form.`:`The first diffracted beam leaves at ${Math.abs(Math.asin(x)*180/Math.PI).toFixed(0)}°. A longer wavelength or tighter grooves spread the beams wider.`}
+ if(what==="E"&&sum(a,"rayleigh_p","rayleigh_d","rayleigh_g")>0.05&&b.E<30){const f=(a.lam/b.lam)**4;return`Rayleigh scattering depends on the fourth power of wavelength, so this change makes it about ${f>1?+f.toPrecision(2)+" times stronger":+(1/f).toPrecision(2)+" times weaker"}.`}
+ if(what==="inc"&&b.pc)return b.pc.x<0.3?"The inclusions are now much smaller than the wavelength, so each one scatters very weakly, and evenly in all directions (Rayleigh).":b.pc.x<30?"The inclusions are about the size of the wavelength, where they scatter most strongly, mainly forward (Mie).":"The inclusions are much bigger than the wavelength, so they bend light like tiny lenses.";
+ if(what==="pol")return"Polarization matters only at a tilt: p-polarized light reflects less than s-polarized light, and near one angle (Brewster's) hardly at all.";
+ return""}
+function textP(a,b){const now=Object.entries(b.exp).filter(([,v])=>v>=0.03).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,v])=>`${pct(v)} ${AB[k]||k}`);
+ let o=Cap(now.join(", "))+".";const da=absDepth(a),db=absDepth(b),r=da/db;
+ const ref=[refl(a),refl(b)];if(Math.abs(ref[1]-ref[0])>0.04)o+=` Total reflection went from ${pct(ref[0])} to ${pct(ref[1])}.`;
+ if((r>1.5||r<0.67)&&da<1e3&&db<1e3)o+=` Light now fades ${r>1?"sooner":"deeper"}: ${fL(db)} instead of ${fL(da)}.`;
+ return o}
+function statusP(a,b){if(cur===null)return"";const n=LIST[cur][0],f=SHARE[n],nn=n.replace(/ \(.*/,"");
+ if(n==="Refraction"){const s=Math.sin(b.theta)/Math.max(b.n,1e-3),t=Math.abs(s)<1?Math.asin(s)*180/Math.PI:null;if(b.mat.cls==="metal"&&b.E<45)return"Refraction is hard to see now, because metal stops the light within nanometers.";return t===null?"Refraction has stopped: at this angle the light cannot enter.":`Inside, the path now runs at ${t.toFixed(0)}° from vertical (index ${b.n.toFixed(b.E>45?4:2)}). A higher index bends it more.`}
+ if(!f)return"";const x=f(a),y=f(b);
+ if(y<0.03){if(n.startsWith("Absorption")&&b.mat.cls==="metal"&&b.E<45)return"This is no longer the absorption you picked. A metal has no band gap, so no electron–hole pair is left behind. The light still gets absorbed, but it only makes heat.";
+  if(n==="X-ray fluorescence")return b.mat.atoms.some(({e})=>e.Z>=18)?"Fluorescence from the innermost shell has stopped, because the photons no longer have enough energy to empty it.":`Fluorescence is now very weak: light atoms like those in ${nm(b.mat)} mostly refill the shell without sending out an X-ray.`;
+  return`${nn} has ${y<0.005?"stopped":"almost stopped"}.`}
+ return Math.abs(y-x)<0.04?`${nn} is about as strong as before.`:`${nn} is ${y>x?"stronger":"weaker"} now: ${pct(y)} of the photons, instead of ${pct(x)}.`}
+// electrons
+function whyE(what,a,b){const N=Cap(nm(b.mat)),za=Math.round(a.Z),zb=Math.round(b.Z),up=b.E>a.E;
+ if(what==="mat")return`${Math.abs(b.Z-a.Z)<1.5?`Both have similar nuclei (average charge about ${zb}), so electrons are deflected about equally.`:b.Z>a.Z?`${N}'s nuclei carry more charge (about ${zb}, against ${za}). They pull passing electrons harder, so more of them turn around and come back out.`:`${N}'s nuclei carry less charge (about ${zb}, against ${za}). They deflect electrons less, so fewer turn around.`} ${b.mat.rho>a.mat.rho*1.3?`It is also denser (${b.mat.rho} against ${a.mat.rho} g/cm³), so electrons run into more atoms and stop sooner.`:b.mat.rho<a.mat.rho*0.77?`It is also less dense (${b.mat.rho} against ${a.mat.rho} g/cm³), so electrons travel farther before they stop.`:""}`;
+ if(what==="E")return up?"Faster electrons spend less time near each atom, so they are deflected less and lose energy more slowly. They go deeper, and fewer secondary electrons are born close enough to the surface to escape.":`Slower electrons spend more time near each atom, so they lose energy quickly and stop closer to the surface. ${b.E>300?"More secondary electrons can then escape.":"But below a few hundred eV each one has little energy left to free others."}`;
+ if(what==="ang")return b.theta>a.theta?"A tilted beam travels just under the surface instead of straight down. More electrons find the way out, both the original ones and the secondaries.":"A more upright beam goes straight down, so fewer electrons find the way back out.";
+ if(what==="thk")return`Electrons here travel about ${fL(b.R)} before stopping. The slab is ${fL(b.thick)}, ${b.thick>b.R?"thicker than that, so they stop inside.":b.thick>b.R*0.3?"close to that, so some get through after many collisions.":"much thinner, so most get through."}`;
+ if(what==="pos"||what==="surf")return b.surf.prof==="flat"||b.surf.sig<b.lse*0.3?`The surface is now smoother than the ${fL(b.lse)} layer that secondary electrons escape from, so its shape hardly matters.`:"Where the beam sits next to an edge or on a slope, more of its path is close to open space, so more electrons escape. In a valley or the middle of a wide feature, fewer do.";
+ return""}
+function textE(a,b){const L=[[b.stop,"stop inside"],[b.eta,"bounce back"],[b.tr,"pass through"]].filter(x=>x[0]>=0.005).sort((x,y)=>y[0]-x[0]).map(([v,t],i)=>`${v>0.995?"almost all":pct(v)}${i?"":" of the electrons"} ${t}`);let o=Cap(L.join(", "))+`. Each one frees about ${b.del.toFixed(2)} secondaries`;
+ o+=Math.abs(b.del-a.del)>0.05?` (was ${a.del.toFixed(2)}).`:".";if(Math.abs(b.eta-a.eta)>0.05)o+=` Backscattering went from ${pct(a.eta)} to ${pct(b.eta)}.`;
+ if(b.R/a.R>1.15||b.R/a.R<0.87)o+=` They now travel up to ${fL(b.R)} instead of ${fL(a.R)}.`;return o}
+function statusE(a,b){if(cur===null)return"";const n=LIST[cur][0];
+ if(n==="Characteristic X-rays"){const e=[...b.at].sort((x,y)=>y.Z-x.Z)[0],lo=e.name.toLowerCase();return b.E<e.ek?`The beam (${self.__pm.fE(b.E)}) can no longer empty ${lo}'s innermost shell, which takes ${self.__pm.fE(e.ek)}.${e.Z>=20&&b.E>e.el?" It can still reach the next shell (L), which gives weaker, softer X-rays.":""}`:`The beam can empty ${lo}'s innermost shell (${self.__pm.fE(e.ek)}), so it sends out X-rays at ${lo}'s own energy.`}
+ const f={"Interaction volume":q=>q.R,"Secondary electrons":q=>q.del,"Backscattering":q=>q.eta,"Tilt effect":q=>q.del+q.eta,"Edge effect":q=>q.del+q.eta,"Bremsstrahlung":q=>q.rad,"Transmission (TEM)":q=>q.tr}[n];if(!f)return"";const x=f(a),y=f(b),nn=n==="Transmission (TEM)"?"Transmission":n==="Tilt effect"||n==="Edge effect"?"Total emission":n==="Interaction volume"?"The interaction volume":n;
+ if(nn==="Transmission"&&y<0.01)return"Transmission has stopped.";if(Math.abs(y-x)<Math.max(0.12*x,nn==="Bremsstrahlung"?0.0005:0.04*(x<2)*(nn!=="The interaction volume")))return`${nn} ${nn==="Secondary electrons"?"are":"is"} about the same as before.`;
+ return`${nn} ${nn==="Secondary electrons"?"are":"is"} ${nn==="The interaction volume"?(y>x?"bigger":"smaller"):nn==="Secondary electrons"?(y>x?"more numerous":"fewer"):y>x?"stronger":"weaker"} than before.`}
+const active=()=>$("tabE").hidden?"p":"e";let tm=0;
+self.__live=k=>{if(busy||k!==active())return;clearTimeout(tm);tm=setTimeout(()=>note(k),k==="p"?60:20)};
+function note(k){if(busy||k!==active())return;const q=(k==="p"?self.__pm:self.__em).state;
+ if(!base[k]){base[k]=prev[k]=q;pend=false;return}
+ const step=diffs(prev[k],q);if(step.length)last[k]=step[step.length-1][0];else if(prev[k]!==base[k])return;prev[k]=q;
+ const a=base[k],D=diffs(a,q);if(!D.length){if(cur!==null&&last[k])head(cur);last[k]="";return}
+ const w=D.some(d=>d[0]===last[k])?last[k]:D[0][0],P=k==="p";
+ const why=P?[statusP(a,q),partP(w,a,q),w==="surf"&&(q.surf.prof==="random"||q.surf.prof==="flat")&&refl(q)>0.02?"":whyP(q)]:[statusE(a,q),...new Set([w,...D.map(d=>d[0])].slice(0,2).map(x=>whyE(x,a,q)))];
+ $("pnote").innerHTML=`<p>${cur!==null?`<b>${LIST[cur][0]}, changed:</b> `:"<b>You changed:</b> "}${D.map(d=>d[1]).join("; ")}</p><p><span class="now">Now:</span> ${P?textP(a,q):textE(a,q)}</p><p><span class="now">Why:</span> ${why.filter(Boolean).join(" ")}</p>${cur!==null?'<button type="button" id="pback">Back to the original</button>':""}`;
+$("pnote").scrollTop=0;document.body.classList.add("explore")}
+function head(i){$("pnote").innerHTML=`<p><b>${LIST[i][0]}.</b> ${LIST[i][1]} <span>Try: ${LIST[i][2]}</span></p>`}
+$("pnote").addEventListener("click",e=>{if(e.target.id==="pback"&&cur!==null)apply(cur)});
+for(const[id,k]of[["tabBtnP","p"],["tabBtnE","e"]])$(id).addEventListener("click",()=>{if(busy)return;if(cur!==null&&("e_mat"in LIST[cur][3]?"e":"p")!==k){cur=null;mark(-1);$("pnote").innerHTML=""}else if(cur===null)$("pnote").innerHTML="";else return;base[k]=prev[k]=null;last[k]="";setTimeout(()=>self.__live(k),300)});
+setTimeout(()=>self.__live(active()),400);
 self.__phen={LIST,apply};
 }
 </script>
