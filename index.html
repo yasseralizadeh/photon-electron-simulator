@@ -39,7 +39,8 @@ button,input,select{font:inherit;color:var(--ink)}
 #plist button{flex:none;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);cursor:pointer;font-size:15px;text-align:left}
 #plist button.on{background:var(--acc);border-color:var(--acc);color:#140810;font-weight:600}
 #pnote{font-size:15px;margin:0}#pnote:empty{display:none}#pnote span{color:var(--mute)}
-#pnote p{margin:0 0 6px}#pnote .now{color:var(--sky);font-weight:600}
+#pnote p{margin:0 0 6px}#pnote .now{color:var(--sky);font-weight:600}#pnote .dom{font-size:1.2em;line-height:1.25;font-weight:800;color:var(--sky);margin-bottom:4px}
+#plist button.live{border-color:var(--sky);box-shadow:inset 0 0 0 1px var(--sky)}#plist button.live::after{content:"now";font-size:12px;font-weight:600;color:var(--sky);margin-left:8px}#plist button.on.live::after{color:#140810}
 #pnote button{background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--sky);min-height:40px;padding:6px 12px;font-size:14px;cursor:pointer;margin:2px 0 4px}
 @media(max-width:1099px){#pnote:not(:empty){font-size:14px;line-height:1.45;height:14.2em;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;border-bottom:1px solid var(--line)}}
 .explore .sub{display:none}
@@ -1282,7 +1283,7 @@ $("one").onclick=()=>launch();
 $("zoom").onclick=()=>{const pr=P(HC/lam);if(!(pr.mu>0))return;const t=3/pr.mu;$("thk").value=Math.max(0,Math.min(900,Math.round(100*Math.log10(t/1e-9))));ctl();update()};
 $("reset").onclick=()=>{tally={};nPrim=0;tallyDirty=true};
 ctl();surfSync();setMat("silicon");drawRibbon();drawRibbon2();
-self.__pm={NOPE,fL,fE,bandOf,get state(){const E=HC/lam,pr=P(E);return{k:"p",mat,lam,E,theta,thick,pa,pf,surf:{...SURF},n:pr.n,kk:pr.k,mu:pr.mu,ch:pr.ch,pc:pr.pc,bragg:!!pr.braggOn,exp:{...expected},reg:SM.regime,info:SM.info}},clear(){photons=[];fx=[]},applySurf(o){for(const k of["prof","sig","Lc","w","pitch"])SURF[k]=o[k];$("sprof").value=SURF.prof;surfSync();update()},applyMat(m,t){$("mat").value=t;showMat(m,true)},PROMPT,LK,sampleP,SURF,surfExpect,surfSync,update,P,get SM(){return SM},get lam(){return lam}};
+self.__pm={NOPE,fF,C0,fL,fE,bandOf,get state(){const E=HC/lam,pr=P(E);return{k:"p",mat,lam,E,theta,thick,pa,pf,surf:{...SURF},n:pr.n,kk:pr.k,mu:pr.mu,ch:pr.ch,pc:pr.pc,bragg:!!pr.braggOn,exp:{...expected},reg:SM.regime,info:SM.info}},clear(){photons=[];fx=[]},applySurf(o){for(const k of["prof","sig","Lc","w","pitch"])SURF[k]=o[k];$("sprof").value=SURF.prof;surfSync();update()},applyMat(m,t){$("mat").value=t;showMat(m,true)},PROMPT,LK,sampleP,SURF,surfExpect,surfSync,update,P,get SM(){return SM},get lam(){return lam}};
 requestAnimationFrame(frame);
 }
 </script>
@@ -1709,7 +1710,7 @@ function setup(i){const[n,what,tryit,o]=LIST[i],el="e_mat"in o,all={...(el?ED:PD
  const keys=Object.keys(all).sort((a,b)=>/zoom/.test(a)-/zoom/.test(b));
  for(const k of keys){const x=$(k);x.value=all[k];x.dispatchEvent(new Event(SL.has(k)?"input":"change"))}
  $("goto").value="";$("e_goto").value="";
- mark(i);document.body.classList.add("explore");
+ mark(i);light("");document.body.classList.add("explore");
  $("pnote").innerHTML=`<p><b>${n}.</b> ${what} <span>Try: ${tryit}</span></p>`}
 const pm=()=>self.__pm;
 function mark(i){document.querySelectorAll("#plist button").forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
@@ -1718,7 +1719,7 @@ $("plist").innerHTML=LIST.map((r,i)=>r.length===1?`<b class="${i<EI?"pp":"pe"}">
 $("plist").addEventListener("click",e=>{const b=e.target.closest("button");if(b){apply(+b.dataset.i);b.scrollIntoView({block:"nearest",inline:"center"})}});
 // ---------- live explainer: what changed, what happens now, and why
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const nm=m=>{const t=m.name.replace(/ \(.*\)$/,"");return esc(/^[A-Z][a-z-]+( [a-z-]+)*$/.test(t)&&t!=="Kapton"&&!/^[A-Z][a-z]?$/.test(t)?t[0].toLowerCase()+t.slice(1):t)};
+const nm=m=>{const t=m.name.replace(/ \(.*\)$/,"").split(" / ")[0];return esc(/^[A-Z][a-z-]+( [a-z-]+)*$/.test(t)&&t!=="Kapton"&&!/^[A-Z][a-z]?$/.test(t)?t[0].toLowerCase()+t.slice(1):t)};
 const Cap=t=>t[0].toUpperCase()+t.slice(1),pct=v=>v<0.005?"almost none":v>0.995?"almost all":Math.round(v*100)+"%",deg=t=>{const d=t*180/Math.PI;return(d>85?d.toFixed(2):Math.round(d))+"°"};
 const beam=q=>q.k==="e"||q.E>=100?self.__pm.fE(q.E):self.__pm.fL(q.lam),fL=x=>x<0.9995e-9&&x>=1e-11?+(x*1e9).toPrecision(2)+" nm":self.__pm.fL(x);
 const PROF={flat:"perfectly flat",random:"random roughness",sinus:"sinusoidal",grooves:"grooves"};
@@ -1747,7 +1748,7 @@ function whyP(q){const m=q.mat,N=Cap(nm(m)),E=q.E,fE=self.__pm.fE,R=refl(q),d=fL
  if(q.bragg)return"The thin layers are spaced so that every reflection adds up in step at this wavelength.";
  if(E>=45){const e=heavy(q),ek=e?self.PH_EK(e):0;
   if(R>0.3)return`For X-rays the index is slightly below 1, so at this shallow angle the beam cannot enter and skims off the surface.`;
-  const thin=q.exp.transmit>0.8?"Most photons go through without hitting anything, because the slab is thin for such penetrating rays. For the few that interact: ":"";
+  const thin=q.exp.transmit>0.8?"Most photons go through without hitting anything, because the slab is thin for such penetrating rays. As for the few that do interact: ":"";
   if(top==="pair")return thin+`The photon carries more than 1.022 MeV, enough to create an electron and a positron. That needs the strong field near a nucleus, so heavy atoms do it far more often.`;
   if(top==="compton")return thin+`The photon has far more energy than what holds the outer electrons in place, so they act as if loose. It bounces off one and hands over part of its energy.`;
   if(top==="coherent")return thin+"All the electrons of an atom respond together, so the photon changes direction but keeps its energy.";
@@ -1755,6 +1756,7 @@ function whyP(q){const m=q.mat,N=Cap(nm(m)),E=q.E,fE=self.__pm.fE,R=refl(q),d=fL
   return thin+`${E>ek?`${fE(E)} is above the ${fE(ek)} needed to empty ${e.name.toLowerCase()}'s innermost shell (its K edge), so those tightly held electrons absorb it`:`${fE(E)} is below the ${fE(ek)} needed for ${e.name.toLowerCase()}'s innermost shell (its K edge), so only the outer shells can absorb it`}. It fades within about ${d}.`}
  if(m.cls==="metal"){if(E>m.Ep&&R<0.6)return`The light now oscillates faster than ${nm(m)}'s free electrons can follow, so it stops acting like a mirror and lets light in. It fades within about ${d}.`;
   return`${N} is a metal, full of electrons that are free to move. They swing with the light and send ${R>0.85?"nearly all":R>0.5?"much":"part"} of it back.${R<0.85&&top==="interband_m"?" At this color its bound electrons also soak up light, so it reflects less than a perfect mirror.":""} What gets in fades within about ${d} and becomes heat.`}
+ if(R>=Math.max(...Object.entries(q.exp).filter(([k])=>!["reflect","diffuse","order"].includes(k)).map(x=>x[1]))&&q.n>1)return`Light slows down so much in ${nm(m)} here (its index is about ${q.n.toFixed(1)}, against 1 for vacuum) that the mismatch at the surface sends a large part straight back. What gets in fades within about ${d}.`;
  const gap=m.Eg,ph=fE(E);
  if(m.cls==="gas")return`${N} has so few atoms in the way that light mostly passes. The little that scatters does so off single molecules.`;
  if(top==="interband"&&E>gap&&sum(q,"interband")>0.03)return`Each photon carries ${ph}. Freeing an electron in ${nm(m)} takes ${gap} eV (its band gap), so there is enough energy to do it. The light fades within about ${d}.`;
@@ -1762,7 +1764,7 @@ function whyP(q){const m=q.mat,N=Cap(nm(m)),E=q.E,fE=self.__pm.fE,R=refl(q),d=fL
  const no=E<gap?`Each photon carries only ${ph}, less than the ${gap} eV needed to free an electron in ${nm(m)}. `:"";
  if(top==="vib"&&sum(q,"vib")>0.05)return no+`But this wavelength shakes the chemical bonds in its molecules, which absorb it within about ${d}.`;
  if(top==="phonon"&&sum(q,"phonon")>0.05)return no+`But it is close to the natural vibration of the atoms in ${nm(m)}, which absorb it within about ${d}.`;
- if(top==="debye"&&sum(q,"debye")>0.03)return`The field flips slowly enough for the molecules to turn with it, but they lag behind. That friction is the heat. It fades within about ${d}.`;
+ if(top==="debye"&&sum(q,"debye")>0.03)return`At ${self.__pm.fF(self.__pm.C0/q.lam)} the field flips slowly enough for the molecules to turn with it, but they lag behind. That friction is the heat. It fades within about ${d}.`;
  if(top==="fc"&&sum(q,"fc")>0.03)return no+`What absorbs it are the few loose charges already in ${nm(m)}, like a very weak metal.`;
  if(top==="pigment"&&sum(q,"pigment")>0.05)return`Pigment molecules in ${nm(m)} match this color and absorb it.`;
  if(SC.has(top)&&sum(q,top)>0.05)return no+(top==="mie"?"The inclusions are about as big as the wavelength, so they scatter it strongly, mostly forward.":top==="geom"?"The inclusions are much bigger than the wavelength and act like tiny lenses.":"The scatterers are much smaller than the wavelength, so they send it in all directions.");
@@ -1785,10 +1787,34 @@ function textP(a,b){const now=Object.entries(b.exp).filter(([,v])=>v>=0.03).sort
 function statusP(a,b){if(cur===null)return"";const n=LIST[cur][0],f=SHARE[n],nn=n.replace(/ \(.*/,"");
  if(n==="Refraction"){const s=Math.sin(b.theta)/Math.max(b.n,1e-3),t=Math.abs(s)<1?Math.asin(s)*180/Math.PI:null;if(b.mat.cls==="metal"&&b.E<45)return"Refraction is hard to see now, because metal stops the light within nanometers.";return t===null?"Refraction has stopped: at this angle the light cannot enter.":`Inside, the path now runs at ${t.toFixed(0)}° from vertical (index ${b.n.toFixed(b.E>45?4:2)}). A higher index bends it more.`}
  if(!f)return"";const x=f(a),y=f(b);
- if(y<0.03){if(n.startsWith("Absorption")&&b.mat.cls==="metal"&&b.E<45)return"This is no longer the absorption you picked. A metal has no band gap, so no electron–hole pair is left behind. The light still gets absorbed, but it only makes heat.";
-  if(n==="X-ray fluorescence")return b.mat.atoms.some(({e})=>e.Z>=18)?"Fluorescence from the innermost shell has stopped, because the photons no longer have enough energy to empty it.":`Fluorescence is now very weak: light atoms like those in ${nm(b.mat)} mostly refill the shell without sending out an X-ray.`;
-  return`${nn} has ${y<0.005?"stopped":"almost stopped"}.`}
+ if(n==="X-ray fluorescence"&&y<0.03&&b.E>1000)return b.mat.atoms.some(({e})=>e.Z>=18)?"Fluorescence from the innermost shell has stopped, because the photons no longer have enough energy to empty it.":`Fluorescence is now very weak: light atoms like those in ${nm(b.mat)} mostly refill the shell without sending out an X-ray.`;
+ if(y<0.03){const g=goneP(n,a,b);return`${nn} has ${y<0.005?"stopped":"almost stopped"}${g?`, because ${g}`:""}.`}
  return Math.abs(y-x)<0.04?`${nn} is about as strong as before.`:`${nn} is ${y>x?"stronger":"weaker"} now: ${pct(y)} of the photons, instead of ${pct(x)}.`}
+// the dominant effect, by name (names that match the list light up there)
+const NAME={reflect:q=>q.bragg?"Bragg mirror (EUV)":q.E>45?"Total external reflection":"Specular reflection",diffuse:()=>"Diffuse reflection",order:()=>"Diffraction",transmit:()=>"Transmission",interband:()=>"Absorption (electron–hole pair)",joule:()=>"Absorption by metal electrons",interband_m:()=>"Absorption by metal electrons",fc:()=>"Free-carrier absorption",vib:()=>"Molecular vibration",phonon:()=>"Lattice vibration",debye:()=>"Dipole heating",loss:()=>"Dielectric heating",pigment:()=>"Absorption by pigment",photo:()=>"Photoelectric effect",photoion:()=>"Photoelectric effect",pair:()=>"Pair production",compton:()=>"Compton scattering",coherent:()=>"Elastic scattering off atoms",rayleigh_d:()=>"Rayleigh scattering",rayleigh_g:()=>"Rayleigh scattering",rayleigh_p:()=>"Rayleigh scattering",mie:()=>"Mie scattering",geom:()=>"Scattering by large particles"};
+function rankP(q){const t={};for(const k in q.exp){const n=NAME[k]?.(q)||k;t[n]=(t[n]||0)+q.exp[k]}return Object.entries(t).sort((x,y)=>y[1]-x[1])}
+function rankE(q){return[["Electrons stop inside",q.stop],["Backscattering",q.eta],["Transmission (TEM)",q.tr]].sort((x,y)=>y[1]-x[1])}
+const short=n=>n.replace(/ \((electron|EUV|TEM).*/,"");
+const low=n=>/^(Mie|Rayleigh|Compton|Bragg|X-ray)/.test(n)?n:n[0].toLowerCase()+n.slice(1);
+function light(n){const i=LIST.findIndex(r=>r[0]===(n==="Electrons stop inside"?"Interaction volume":n)&&r.length>1);document.querySelectorAll("#plist button").forEach(b=>b.classList.toggle("live",+b.dataset.i===i));if(i===lit)return;lit=i;const b=document.querySelector("#plist .live"),L=$("plist");if(b?.offsetParent){const r=b.getBoundingClientRect(),q=L.getBoundingClientRect();L.scrollTop+=r.top-q.top-(q.height-r.height)/2;L.scrollLeft+=r.left-q.left-(q.width-r.width)/2}}
+let lit=-1;
+// why the phenomenon that was picked is gone
+function goneP(n,a,b){const N=nm(b.mat),X=b.E>=45;
+ if(n==="Mie scattering"||n==="Rayleigh scattering"){if(X)return"these photons pass through such small features almost unaffected";const r=Math.max(b.mat.inc?.f?b.mat.inc.a:0,b.pf?b.pa:0),l=b.lam/Math.max(b.n,1);
+  if(b.mat.cls==="metal")return"light cannot get inside a metal to meet any particles";if(!r)return`${N} has no particles for the light to scatter from`;
+  return l/r>12?`the ${b.mat.inc?.f&&b.mat.inc.a>=(b.pf?b.pa:0)?`structures in ${N}`:"inclusions"} (about ${fL(r)}) are now ${+(l/r).toPrecision(1)} times smaller than the wavelength inside, too small to scatter it much`:"other effects take the light before it can scatter"}
+ if(n==="Transmission")return b.mat.cls==="metal"&&!X?"a metal stops light at its surface":"the light is taken up before it reaches the far side";
+ if(n==="Molecular vibration")return b.mat.cls==="metal"&&!X?`${N} has no molecules to vibrate`:"the light no longer matches a natural vibration of the bonds";
+ if(n==="Dipole heating")return b.mat.cls==="metal"?`${N} has no molecules to turn`:b.E>0.01?"the field now flips too fast for molecules to follow":`${N} has no molecules free to turn`;
+ if(n==="Photoelectric effect"||n==="X-ray fluorescence")return b.E<30?"these photons carry far too little energy to knock electrons out of atoms":n[0]==="X"?"":"photons this energetic rarely give everything to one bound electron";
+ if(n==="Compton scattering")return b.E<2e4?"the photons carry too little energy to knock electrons loose this way":"the atoms' tightly held electrons absorb the photons first";
+ if(n==="Pair production")return b.E<1.022e6?"it needs at least 1.022 MeV":"other effects win at this energy";
+ if(n==="Bragg mirror (EUV)")return b.mat.bragg?"the wavelength or angle no longer fits the layer spacing":`it needs a stack of thin layers, and ${N} is one solid piece`;
+ if(n==="Total external reflection")return X?"the beam is too steep to skim off the surface":"it happens only with X-rays, where the index drops below 1";
+ if(n==="Specular reflection")return b.exp.diffuse>0.1?"the surface is now too rough for this wavelength":"almost nothing reflects here";
+ if(n==="Diffuse reflection")return b.exp.reflect>0.1?"the surface looks smooth to this wavelength":"almost nothing reflects here";
+ if(n==="Diffraction")return b.surf.prof==="random"||b.surf.prof==="flat"?"it needs a regular pattern on the surface":"";
+ if(n.startsWith("Absorption"))return b.mat.cls==="metal"&&!X?"a metal has no band gap, so no electron–hole pair is left behind":X?"photons this energetic knock electrons out of atoms instead of lifting them across the band gap":b.E<(b.mat.Eg||0)?"each photon carries less than the band gap":"";return""}
 // electrons
 function whyE(what,a,b){const N=Cap(nm(b.mat)),za=Math.round(a.Z),zb=Math.round(b.Z),up=b.E>a.E;
  if(what==="mat")return`${Math.abs(b.Z-a.Z)<1.5?`Both have similar nuclei (average charge about ${zb}), so electrons are deflected about equally.`:b.Z>a.Z?`${N}'s nuclei carry more charge (about ${zb}, against ${za}). They pull passing electrons harder, so more of them turn around and come back out.`:`${N}'s nuclei carry less charge (about ${zb}, against ${za}). They deflect electrons less, so fewer turn around.`} ${b.mat.rho>a.mat.rho*1.3?`It is also denser (${b.mat.rho} against ${a.mat.rho} g/cm³), so electrons run into more atoms and stop sooner.`:b.mat.rho<a.mat.rho*0.77?`It is also less dense (${b.mat.rho} against ${a.mat.rho} g/cm³), so electrons travel farther before they stop.`:""}`;
@@ -1812,12 +1838,14 @@ function note(k){if(busy||k!==active())return;const q=(k==="p"?self.__pm:self.__
  const step=diffs(prev[k],q);if(step.length)last[k]=step[step.length-1][0];else if(prev[k]!==base[k])return;prev[k]=q;
  const a=base[k],D=diffs(a,q);if(!D.length){if(cur!==null&&last[k])head(cur);last[k]="";return}
  const w=D.some(d=>d[0]===last[k])?last[k]:D[0][0],P=k==="p";
- const why=P?[statusP(a,q),partP(w,a,q),w==="surf"&&(q.surf.prof==="random"||q.surf.prof==="flat")&&refl(q)>0.02?"":whyP(q)]:[statusE(a,q),...new Set([w,...D.map(d=>d[0])].slice(0,2).map(x=>whyE(x,a,q)))];
- $("pnote").innerHTML=`<p>${cur!==null?`<b>${LIST[cur][0]}, changed:</b> `:"<b>You changed:</b> "}${D.map(d=>d[1]).join("; ")}</p><p><span class="now">Now:</span> ${P?textP(a,q):textE(a,q)}</p><p><span class="now">Why:</span> ${why.filter(Boolean).join(" ")}</p>${cur!==null?'<button type="button" id="pback">Back to the original</button>':""}`;
-$("pnote").scrollTop=0;document.body.classList.add("explore")}
-function head(i){$("pnote").innerHTML=`<p><b>${LIST[i][0]}.</b> ${LIST[i][1]} <span>Try: ${LIST[i][2]}</span></p>`}
+ const st=P?statusP(a,q):statusE(a,q),sayE=[...new Set([w,...D.map(d=>d[0])])].slice(0,2).map(x=>whyE(x,a,q)),r=(P?rankP:rankE)(q),top=r[0],nx=r[1],pick=cur!==null?LIST[cur][0]:"";
+ const why=P?[whyP(q),w==="surf"&&!/grooves|sinus/.test(q.surf.prof)&&refl(q)<=0.02?"":partP(w,a,q)]:sayE,kept=pick&&top[0]===pick;
+ light(top[0]);
+ $("pnote").innerHTML=`<p class="dom">${kept?"Still: ":"Now: "}${esc(short(top[0]))}, ${pct(top[1])}${nx[1]>=0.2?`<br><span>then ${esc(low(short(nx[0])))}, ${pct(nx[1])}</span>`:""}</p><p><b>You changed:</b> ${D.map(d=>d[1]).join("; ")}</p><p><span class="now">Why:</span> ${why.filter(Boolean).join(" ")}</p>${st?`<p><span class="now">${kept?"Compared with before:":`What about ${esc(low(short(pick)))}?`}</span> ${st}</p>`:""}<p><span class="now">In numbers:</span> ${P?textP(a,q):textE(a,q)}</p>${cur!==null?'<button type="button" id="pback">Back to the original</button>':""}`;
+ $("pnote").scrollTop=0;document.body.classList.add("explore")}
+function head(i){light("");$("pnote").innerHTML=`<p><b>${LIST[i][0]}.</b> ${LIST[i][1]} <span>Try: ${LIST[i][2]}</span></p>`}
 $("pnote").addEventListener("click",e=>{if(e.target.id==="pback"&&cur!==null)apply(cur)});
-for(const[id,k]of[["tabBtnP","p"],["tabBtnE","e"]])$(id).addEventListener("click",()=>{if(busy)return;if(cur!==null&&("e_mat"in LIST[cur][3]?"e":"p")!==k){cur=null;mark(-1);$("pnote").innerHTML=""}else if(cur===null)$("pnote").innerHTML="";else return;base[k]=prev[k]=null;last[k]="";setTimeout(()=>self.__live(k),300)});
+for(const[id,k]of[["tabBtnP","p"],["tabBtnE","e"]])$(id).addEventListener("click",()=>{if(busy)return;if(cur!==null&&("e_mat"in LIST[cur][3]?"e":"p")!==k){cur=null;mark(-1);light("");$("pnote").innerHTML=""}else if(cur===null)$("pnote").innerHTML="";else return;base[k]=prev[k]=null;last[k]="";setTimeout(()=>self.__live(k),300)});
 setTimeout(()=>self.__live(active()),400);
 self.__phen={LIST,apply};
 }
